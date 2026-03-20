@@ -5,13 +5,26 @@
 -- -----------------------------------------------------------------
 -- Item: Tienda de Campaña (ID 60000)
 --
--- IMPORTANTE: spellid_1 = 3365 (Opening) es OBLIGATORIO.
--- El cliente WoW solo muestra "Usar" y envía CMSG_USE_ITEM cuando
--- el item tiene un spell con spelltrigger = 0 (Use). Sin este campo
--- el OnUse del script nunca se ejecuta.
--- El spell 3365 existe en el Spell.dbc estándar 3.3.5a y es inofensivo.
--- Como OnUse() retorna true, el spell 3365 nunca llega a ejecutarse.
+-- spellid_1 = 1454:
+--   Spell real del Spell.dbc 3.3.5a del CLIENTE (no es un serverside
+--   spell). Propiedades verificadas leyendo el DBC binario:
+--     CastingTimeIndex = 1  → instantáneo (sin barra de casteo)
+--     Targets          = 0  → sin cursor de targeting
+--     Effect_1         = 3  → SPELL_EFFECT_DUMMY (sin efecto real)
+--     ImplicitTargetA1 = 1  → TARGET_UNIT_CASTER (self-cast)
+--     Nombre           = ""  → sin descripción visible en tooltip
+--
+--   Al existir en el DBC del cliente, éste envía CMSG_USE_ITEM
+--   correctamente. Como OnUse() retorna true en el script C++, el
+--   servidor NO ejecuta el spell; sólo invoca el hook OnItemUse.
+--
+--   Histórico de intentos fallidos:
+--     3365  → "Opening": targeting cursor (requireía seleccionar GO)
+--     60002 → proto-drake WotLK: mostraba tooltip de proto-draco
+--     200001 → no existe en DBC cliente: CMSG_USE_ITEM nunca enviado
 -- -----------------------------------------------------------------
+DELETE FROM `spell_dbc` WHERE `ID` IN (60002, 200001);  -- limpiar intentos anteriores
+
 DELETE FROM `item_template` WHERE `entry` = 60000;
 INSERT INTO `item_template`
     (`entry`, `class`, `subclass`, `SoundOverrideSubclass`, `name`, `displayid`,
@@ -25,7 +38,7 @@ VALUES
      4, 0, 0, 1, 0, 0,
      0, -1, -1, 1, 0,
      1, 1, 0,
-     3365, 0, 0, -1, 0, -1,
+     1454, 0, 0, -1, 0, -1,
      0, 'Despliega una tienda de campaña que te permite descansar.', 'item_rest_tent');
 
 -- -----------------------------------------------------------------
