@@ -9,7 +9,7 @@ enum RestTentData
 {
     ITEM_TENT_ID   = 60000,
     GO_TENT_ID     = 60001,
-    TENT_DURATION  = 300000
+    TENT_DURATION  = 300   // segundos (SummonGameObject usa segundos, no ms)
 };
 
 class item_rest_tent : public ItemScript
